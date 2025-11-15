@@ -1,0 +1,247 @@
+-------------------------------------------------
+-- STEAL A PEDRO - v0.5 beta
+-- GUI + Key System + Noclip + TP Slots + Scroll
+-------------------------------------------------
+
+local KEY_REQUIRED = "STEALaPEDROscript"
+local KEY_URL = "https://pastebin.com/2rfakMfH"
+
+local Players = game:GetService("Players")
+local UIS = game:GetService("UserInputService")
+local LP = Players.LocalPlayer
+local Char = LP.Character or LP.CharacterAdded:Wait()
+local HRP = Char:WaitForChild("HumanoidRootPart")
+
+-- Anti Detect
+pcall(function()
+    if hookfunction then hookfunction = function() return nil end end
+    if getgenv then getgenv().__stealth = true end
+end)
+
+-------------------------------------------------
+-- WINDOW DE KEY
+-------------------------------------------------
+
+local screen = Instance.new("ScreenGui", LP:WaitForChild("PlayerGui"))
+screen.Name = "StealAPedro_KeyWindow"
+screen.ResetOnSpawn = false
+
+local keyFrame = Instance.new("Frame", screen)
+keyFrame.Size = UDim2.new(0, 280, 0, 170)
+keyFrame.Position = UDim2.new(0.5, -140, 0.5, -85)
+keyFrame.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
+keyFrame.BorderSizePixel = 0
+
+local UIStroke = Instance.new("UIStroke", keyFrame)
+UIStroke.Color = Color3.fromRGB(120, 0, 200)
+UIStroke.Thickness = 2
+
+local title = Instance.new("TextLabel", keyFrame)
+title.Text = "STEAL A PEDRO - KEY"
+title.Size = UDim2.new(1, 0, 0, 30)
+title.TextColor3 = Color3.fromRGB(255, 255, 255)
+title.BackgroundTransparency = 1
+title.Font = Enum.Font.GothamBold
+title.TextSize = 16
+
+local keyBox = Instance.new("TextBox", keyFrame)
+keyBox.PlaceholderText = "Digite sua key..."
+keyBox.Size = UDim2.new(1, -20, 0, 35)
+keyBox.Position = UDim2.new(0, 10, 0, 45)
+keyBox.BackgroundColor3 = Color3.fromRGB(35, 35, 35)
+keyBox.TextColor3 = Color3.fromRGB(255, 255, 255)
+keyBox.BorderSizePixel = 0
+
+local copyBtn = Instance.new("TextButton", keyFrame)
+copyBtn.Text = "PEGAR KEY"
+copyBtn.Size = UDim2.new(1, -20, 0, 30)
+copyBtn.Position = UDim2.new(0, 10, 0, 90)
+copyBtn.BackgroundColor3 = Color3.fromRGB(90, 0, 140)
+copyBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+copyBtn.BorderSizePixel = 0
+
+local confirmBtn = Instance.new("TextButton", keyFrame)
+confirmBtn.Text = "CONFIRMAR"
+confirmBtn.Size = UDim2.new(1, -20, 0, 30)
+confirmBtn.Position = UDim2.new(0, 10, 0, 130)
+confirmBtn.BackgroundColor3 = Color3.fromRGB(120, 0, 200)
+confirmBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+confirmBtn.BorderSizePixel = 0
+
+copyBtn.MouseButton1Click:Connect(function()
+	setclipboard(KEY_URL)
+end)
+
+-------------------------------------------------
+-- VERIFICAR KEY
+-------------------------------------------------
+local function loadMainGUI()
+	keyFrame:Destroy()
+
+	-------------------------------------------
+	-- GUI PRINCIPAL
+	-------------------------------------------
+	local gui = Instance.new("ScreenGui", LP.PlayerGui)
+	gui.Name = "StealAPedro_Main"
+	gui.ResetOnSpawn = false
+
+	local main = Instance.new("Frame", gui)
+	main.Size = UDim2.new(0, 270, 0, 330)
+	main.Position = UDim2.new(0, 20, 0, 120)
+	main.BackgroundColor3 = Color3.fromRGB(15, 15, 15)
+	main.BorderSizePixel = 0
+
+	local stroke = Instance.new("UIStroke", main)
+	stroke.Color = Color3.fromRGB(120, 0, 200)
+	stroke.Thickness = 2
+
+	-- Draggable
+	main.Active = true
+	main.Draggable = true
+
+	-------------------------------------------
+	-- Minimizar
+	-------------------------------------------
+
+	local topBar = Instance.new("Frame", main)
+	topBar.Size = UDim2.new(1, 0, 0, 28)
+	topBar.BackgroundColor3 = Color3.fromRGB(30, 0, 50)
+	topBar.BorderSizePixel = 0
+
+	local minimize = Instance.new("TextButton", topBar)
+	minimize.Text = "-"
+	minimize.Position = UDim2.new(1, -28, 0, 0)
+	minimize.Size = UDim2.new(0, 28, 1, 0)
+	minimize.BackgroundTransparency = 1
+	minimize.TextColor3 = Color3.fromRGB(255, 255, 255)
+	minimize.Font = Enum.Font.GothamBold
+	minimize.TextSize = 20
+
+	local minimized = false
+
+	minimize.MouseButton1Click:Connect(function()
+		minimized = not minimized
+		main.Size = minimized and UDim2.new(0, 270, 0, 28) or UDim2.new(0, 270, 0, 330)
+	end)
+
+	-------------------------------------------
+	-- SCROLL
+	-------------------------------------------
+	local scroll = Instance.new("ScrollingFrame", main)
+	scroll.Size = UDim2.new(1, 0, 1, -28)
+	scroll.Position = UDim2.new(0, 0, 0, 28)
+	scroll.CanvasSize = UDim2.new(0, 0, 0, 600)
+	scroll.ScrollBarThickness = 4
+	scroll.BackgroundTransparency = 1
+
+	local layout = Instance.new("UIListLayout", scroll)
+	layout.Padding = UDim.new(0, 6)
+
+	-------------------------------------------
+	-- Coordenadas
+	-------------------------------------------
+
+	local coord = Instance.new("TextLabel", scroll)
+	coord.Size = UDim2.new(1, -10, 0, 25)
+	coord.BackgroundTransparency = 1
+	coord.TextColor3 = Color3.fromRGB(255, 255, 255)
+	coord.Font = Enum.Font.Gotham
+	coord.TextSize = 13
+
+	task.spawn(function()
+		while task.wait(0.1) do
+			local pos = LP.Character and LP.Character:FindFirstChild("HumanoidRootPart")
+			if pos then
+				coord.Text = "X:"..math.floor(pos.Position.X).."  Y:"..math.floor(pos.Position.Y).."  Z:"..math.floor(pos.Position.Z)
+			end
+		end
+	end)
+
+	-------------------------------------------
+	-- Sistema de Slots + TP
+	-------------------------------------------
+
+	local savedSlots = {}
+
+	local function createSlotUI(id)
+		local frame = Instance.new("Frame", scroll)
+		frame.Size = UDim2.new(1, -10, 0, 35)
+		frame.BackgroundColor3 = Color3.fromRGB(30, 0, 50)
+
+		local stroke = Instance.new("UIStroke", frame)
+		stroke.Color = Color3.fromRGB(120, 0, 200)
+
+		local save = Instance.new("TextButton", frame)
+		save.Text = "Salvar Slot "..id
+		save.Size = UDim2.new(0.5, -5, 1, 0)
+		save.Position = UDim2.new(0, 0, 0, 0)
+		save.BackgroundColor3 = Color3.fromRGB(70, 0, 120)
+		save.TextColor3 = Color3.fromRGB(255, 255, 255)
+
+		local tp = Instance.new("TextButton", frame)
+		tp.Text = "TP Slot "..id
+		tp.Size = UDim2.new(0.5, -5, 1, 0)
+		tp.Position = UDim2.new(0.5, 5, 0, 0)
+		tp.BackgroundColor3 = Color3.fromRGB(90, 0, 160)
+		tp.TextColor3 = Color3.fromRGB(255, 255, 255)
+
+		save.MouseButton1Click:Connect(function()
+			local hrp = LP.Character and LP.Character:FindFirstChild("HumanoidRootPart")
+			if hrp then
+				savedSlots[id] = hrp.Position
+			end
+		end)
+
+		tp.MouseButton1Click:Connect(function()
+			if savedSlots[id] then
+				LP.Character:MoveTo(savedSlots[id])
+			end
+		end)
+	end
+
+	createSlotUI(1)
+	createSlotUI(2)
+	createSlotUI(3)
+	createSlotUI(4)
+	createSlotUI(5)
+
+	-------------------------------------------
+	-- Noclip
+	-------------------------------------------
+
+	local noclipEnabled = false
+
+	local noclipBtn = Instance.new("TextButton", scroll)
+	noclipBtn.Size = UDim2.new(1, -10, 0, 35)
+	noclipBtn.BackgroundColor3 = Color3.fromRGB(90, 0, 160)
+	noclipBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+	noclipBtn.Text = "Noclip: OFF"
+
+	noclipBtn.MouseButton1Click:Connect(function()
+		noclipEnabled = not noclipEnabled
+		noclipBtn.Text = "Noclip: "..(noclipEnabled and "ON" or "OFF")
+	end)
+
+	game:GetService("RunService").Stepped:Connect(function()
+		if noclipEnabled and LP.Character then
+			for _,v in pairs(LP.Character:GetChildren()) do
+				if v:IsA("BasePart") then
+					v.CanCollide = false
+				end
+			end
+		end
+	end)
+
+end
+
+-------------------------------------------------
+-- CONFIRMAR KEY
+-------------------------------------------------
+
+confirmBtn.MouseButton1Click:Connect(function()
+	if keyBox.Text == KEY_REQUIRED then
+		loadMainGUI()
+	else
+		LP:Kick("KEY INCORRETA!")
+	end
+end)
